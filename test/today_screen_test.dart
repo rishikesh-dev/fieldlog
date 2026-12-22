@@ -53,6 +53,7 @@ void main() {
       ),
     );
     expect(find.text('Today’s visits'), findsOneWidget);
+    expect(find.text('Sunday, March 8'), findsOneWidget);
     expect(find.text('Corner Market'), findsOneWidget);
     expect(find.text('Main Street'), findsOneWidget);
     expect(find.text('Yesterday'), findsNothing);

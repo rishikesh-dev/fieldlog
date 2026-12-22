@@ -2,6 +2,7 @@ import 'package:fieldlog/application/ports/visit_endpoint.dart';
 import 'package:fieldlog/domain/entities/visit.dart';
 
 /// A local stand-in for a remote server. No visit leaves the device.
+/// Received records last only for this endpoint instance's lifetime.
 class LocalVisitEndpoint implements VisitEndpoint {
   LocalVisitEndpoint({this.shouldFail = false, this.failFirstAttempt = false});
 

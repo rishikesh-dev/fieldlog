@@ -29,8 +29,13 @@ To see a failed upload and automatic retry, run
 ./run.sh --dart-define=FIELDLOG_FAIL_FIRST=true
 ```
 
-The bundled endpoint is an in-memory fake server. It records visits by ID
-and acknowledges duplicates without sending data over the network. The flag makes the first attempt for each visit fail.
+The bundled endpoint is an in-memory fake server. It acknowledges duplicate
+visit IDs and never sends data over the network. Its received records disappear
+when the app restarts or the web page reloads. A “Synced” badge means the fake
+endpoint acknowledged the visit. It does not indicate durable server storage.
+The local Hive record and its sync status still survive restarts.
+
+The flag makes the first attempt for each visit fail.
 
 ## Architecture
 
@@ -49,7 +54,8 @@ The Hive adapter preserves the visit ID, UTC timestamp, sync status and retry
 time across restarts. The home screen filters by the device’s local date.
 Failed uploads use exponential backoff starting at two seconds, capped at
 five minutes. Pending visits are retried on launch and resume. The sync button
-retries immediately. Timers run while the app is active.
+retries immediately. Timers run while the app is active and may pause when the
+operating system suspends the app. Pending work resumes when the app opens.
 
 ## Checks
 

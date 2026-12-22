@@ -119,5 +119,6 @@ void main() {
     await local.uploadVisits(visit);
     await local.uploadVisits(visit);
     expect(local.receivedVisits.single.id, visit.id);
+    expect(LocalVisitEndpoint().receivedVisits, isEmpty);
   });
 }
