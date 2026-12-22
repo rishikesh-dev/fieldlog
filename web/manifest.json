@@ -1,11 +1,11 @@
 {
-    "name": "fieldlog",
-    "short_name": "fieldlog",
+    "name": "Fieldlog",
+    "short_name": "Fieldlog",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#f6f7f2",
+    "theme_color": "#126b60",
+    "description": "Offline-first shop visit logging.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

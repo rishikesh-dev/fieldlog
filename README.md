@@ -4,6 +4,13 @@ Fieldlog records shop visits on a phone. Log a shop name, outcome and optional
 note, then see today’s visits and their sync status. Visits are saved locally
 before sync is attempted.
 
+## Live demo
+
+[Open the Fieldlog web demo](https://rishikesh-dev.github.io/fieldlog/)
+
+Log a visit to try the fake server and retry flow. Demo visits are stored in
+your browser on this device. No visit data is sent to a server.
+
 ## Run
 
 Install Flutter 3.50.3 (Dart 3.14.3) and have a device or emulator available.
@@ -32,8 +39,11 @@ and acknowledges duplicates without sending data over the network. The flag make
 | `lib/domain` | Visit entity and repository interface |
 | `lib/application` | Log and sync use cases, plus the endpoint interface |
 | `lib/data` | Hive persistence and the local endpoint |
-| `lib/presentation` | Screens, labels and the controller that schedules retries |
+| `lib/presentation` | Screens, labels, and the Cubit and state that schedule retries |
 | `lib/main.dart` | Creates and connects the implementations |
+
+The UI uses a `VisitsCubit` with immutable `VisitsState` snapshots. The screens
+subscribe through `flutter_bloc` and call Cubit methods for actions.
 
 The Hive adapter preserves the visit ID, UTC timestamp, sync status and retry
 time across restarts. The home screen filters by the device’s local date.
@@ -57,3 +67,12 @@ runs the checks on pushes and pull requests.
 
 For production, I would add platform background work so pending visits can
 sync while the app is closed. The current scheduler resumes when the app opens.
+
+## Web deployment
+
+The GitHub Pages workflow builds the Flutter web app on pushes to `main`.
+To build it locally for the project path, run
+
+```sh
+flutter build web --base-href /fieldlog/ --dart-define=FIELDLOG_FAIL_FIRST=true
+```
