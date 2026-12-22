@@ -18,25 +18,19 @@ class LogVisitScreen extends StatefulWidget {
 
 class _LogVisitScreenState extends State<LogVisitScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _shop = TextEditingController();
-  final _note = TextEditingController();
+  String _shopName = '';
+  String _note = '';
   VisitOutcome? _outcome;
   bool _showOutcomeError = false;
   bool _saving = false;
   String? _saveError;
-
-  @override
-  void dispose() {
-    _shop.dispose();
-    _note.dispose();
-    super.dispose();
-  }
 
   Future<void> _save() async {
     if (_saving) return;
     final valid = _formKey.currentState!.validate();
     setState(() => _showOutcomeError = _outcome == null);
     if (!valid || _outcome == null) return;
+    _formKey.currentState!.save();
     FocusScope.of(context).unfocus();
     setState(() {
       _saving = true;
@@ -45,9 +39,9 @@ class _LogVisitScreenState extends State<LogVisitScreen> {
     try {
       await widget.onSave(
         LogVisitRequest(
-          shopName: _shop.text.trim(),
+          shopName: _shopName.trim(),
           outcome: _outcome!,
-          note: _note.text.trim(),
+          note: _note.trim(),
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -79,99 +73,108 @@ class _LogVisitScreenState extends State<LogVisitScreen> {
             constraints: const BoxConstraints(maxWidth: 680),
             child: Form(
               key: _formKey,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                children: [
-                  Text(
-                    'Visit details',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: _ink,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Visit details',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: _ink,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1,
+                          ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Save the visit on this device. Sync will happen automatically.',
-                    style: TextStyle(color: _muted, fontSize: 15, height: 1.4),
-                  ),
-                  const SizedBox(height: 26),
-                  const _FieldLabel('Shop name'),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    key: const ValueKey('shopName'),
-                    controller: _shop,
-                    textCapitalization: TextCapitalization.words,
-                    maxLength: 120,
-                    decoration: const InputDecoration(
-                      hintText: 'e.g. Corner Market',
-                      counterText: '',
-                      prefixIcon: Icon(Icons.storefront_outlined),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Save the visit on this device. Sync will happen automatically.',
+                      style: TextStyle(
+                        color: _muted,
+                        fontSize: 15,
+                        height: 1.4,
+                      ),
                     ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Enter a shop name'
-                        : null,
-                  ),
-                  const SizedBox(height: 24),
-                  const _FieldLabel('Outcome'),
-                  const SizedBox(height: 10),
-                  for (final outcome in VisitOutcome.values) ...[
-                    _OutcomeOption(
-                      outcome: outcome,
-                      selected: _outcome == outcome,
-                      onTap: () => setState(() {
-                        _outcome = outcome;
-                        _showOutcomeError = false;
-                      }),
-                    ),
+                    const SizedBox(height: 26),
+                    const _FieldLabel('Shop name'),
                     const SizedBox(height: 8),
-                  ],
-                  if (_showOutcomeError)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        'Select an outcome',
+                    TextFormField(
+                      key: const ValueKey('shopName'),
+                      onSaved: (value) => _shopName = value ?? '',
+                      textCapitalization: TextCapitalization.words,
+                      maxLength: 120,
+                      decoration: const InputDecoration(
+                        hintText: 'e.g. Corner Market',
+                        counterText: '',
+                        prefixIcon: Icon(Icons.storefront_outlined),
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Enter a shop name'
+                          : null,
+                    ),
+                    const SizedBox(height: 24),
+                    const _FieldLabel('Outcome'),
+                    const SizedBox(height: 10),
+                    for (final outcome in VisitOutcome.values) ...[
+                      _OutcomeOption(
+                        outcome: outcome,
+                        selected: _outcome == outcome,
+                        onTap: () => setState(() {
+                          _outcome = outcome;
+                          _showOutcomeError = false;
+                        }),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (_showOutcomeError)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Select an outcome',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    const _FieldLabel('Note', detail: 'Optional'),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: const ValueKey('visitNote'),
+                      onSaved: (value) => _note = value ?? '',
+                      minLines: 3,
+                      maxLines: 6,
+                      maxLength: 1000,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        hintText: 'Add a brief note about the visit',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    if (_saveError != null) ...[
+                      Text(
+                        _saveError!,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
                         ),
                       ),
+                      const SizedBox(height: 12),
+                    ],
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _saving ? null : _save,
+                      icon: _saving
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check_rounded),
+                      label: Text(_saving ? 'Saving…' : 'Save visit'),
                     ),
-                  const SizedBox(height: 16),
-                  const _FieldLabel('Note', detail: 'Optional'),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    key: const ValueKey('visitNote'),
-                    controller: _note,
-                    minLines: 3,
-                    maxLines: 6,
-                    maxLength: 1000,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      hintText: 'Add a brief note about the visit',
-                      alignLabelWithHint: true,
-                    ),
-                  ),
-                  if (_saveError != null) ...[
-                    Text(
-                      _saveError!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
                   ],
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: _saving
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.check_rounded),
-                    label: Text(_saving ? 'Saving…' : 'Save visit'),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

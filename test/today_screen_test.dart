@@ -3,7 +3,8 @@ import 'package:fieldlog/application/ports/visit_endpoint.dart';
 import 'package:fieldlog/application/visit_sync_service.dart';
 import 'package:fieldlog/domain/entities/visit.dart';
 import 'package:fieldlog/presentation/screens/today_screen.dart';
-import 'package:fieldlog/presentation/visits_controller.dart';
+import 'package:fieldlog/presentation/visits_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +34,7 @@ void main() {
         createdAt: now.subtract(const Duration(days: 1)),
       ),
     );
-    final controller = VisitsController(
+    final cubit = VisitsCubit(
       repository: repository,
       logVisit: LogVisit(repository, newId: () => 'new', clock: () => now),
       syncService: VisitSyncService(
@@ -43,9 +44,14 @@ void main() {
       ),
       clock: () => now,
     );
-    addTearDown(controller.dispose);
+    addTearDown(cubit.close);
 
-    await tester.pumpWidget(MaterialApp(home: TodayScreen(sync: controller)));
+    await tester.pumpWidget(
+      BlocProvider<VisitsCubit>.value(
+        value: cubit,
+        child: const MaterialApp(home: TodayScreen()),
+      ),
+    );
     expect(find.text('Today’s visits'), findsOneWidget);
     expect(find.text('Corner Market'), findsOneWidget);
     expect(find.text('Main Street'), findsOneWidget);

@@ -1,7 +1,9 @@
 import 'package:fieldlog/domain/entities/visit.dart';
 import 'package:fieldlog/presentation/visit_labels.dart';
 import 'package:fieldlog/presentation/screens/log_visit_screen.dart';
-import 'package:fieldlog/presentation/visits_controller.dart';
+import 'package:fieldlog/presentation/visits_cubit.dart';
+import 'package:fieldlog/presentation/visits_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _ink = Color(0xff163c39);
@@ -9,23 +11,22 @@ const _muted = Color(0xff536b64);
 const _teal = Color(0xff126b60);
 
 class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key, required this.sync});
-
-  final VisitsController sync;
+  const TodayScreen({super.key});
 
   void _openForm(BuildContext context) {
+    final cubit = context.read<VisitsCubit>();
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => LogVisitScreen(onSave: sync.save)),
+      MaterialPageRoute(builder: (_) => LogVisitScreen(onSave: cubit.save)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: sync,
-      builder: (context, _) {
-        final visits = sync.today;
-        final pending = sync.pendingCount;
+    return BlocBuilder<VisitsCubit, VisitsState>(
+      builder: (context, state) {
+        final visits = state.today;
+        final pending = state.pendingCount;
+        final cubit = context.read<VisitsCubit>();
         return Scaffold(
           body: SafeArea(
             bottom: false,
@@ -62,7 +63,7 @@ class TodayScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              _formatDate(DateTime.now()),
+                              _formatDate(state.date),
                               style: const TextStyle(
                                 color: _muted,
                                 fontSize: 16,
@@ -72,13 +73,13 @@ class TodayScreen extends StatelessWidget {
                             _Overview(
                               count: visits.length,
                               pending: pending,
-                              syncing: sync.isSyncing,
-                              onSync: () => sync.sync(force: true),
+                              syncing: state.isSyncing,
+                              onSync: () => cubit.sync(force: true),
                             ),
-                            if (sync.syncError != null) ...[
+                            if (state.syncError != null) ...[
                               const SizedBox(height: 12),
                               Text(
-                                sync.syncError!,
+                                state.syncError!,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.error,
                                 ),

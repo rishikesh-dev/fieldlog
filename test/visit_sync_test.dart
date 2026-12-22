@@ -4,7 +4,7 @@ import 'package:fieldlog/application/ports/visit_endpoint.dart';
 import 'package:fieldlog/application/visit_sync_service.dart';
 import 'package:fieldlog/data/local_visit_endpoint.dart';
 import 'package:fieldlog/domain/entities/visit.dart';
-import 'package:fieldlog/presentation/visits_controller.dart';
+import 'package:fieldlog/presentation/visits_cubit.dart';
 import 'package:fieldlog/application/log_visit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,8 +92,8 @@ void main() {
     expect(repository.getAllVisits().single.isSynced, isTrue);
   });
 
-  test('controller automatically retries a failed upload', () async {
-    final controller = VisitsController(
+  test('cubit automatically retries a failed upload', () async {
+    final cubit = VisitsCubit(
       repository: repository,
       logVisit: LogVisit(repository, newId: () => 'id', clock: DateTime.now),
       syncService: VisitSyncService(
@@ -103,9 +103,9 @@ void main() {
       ),
       clock: DateTime.now,
     );
-    addTearDown(controller.dispose);
+    addTearDown(cubit.close);
     await repository.saveVisit(makeVisit());
-    await controller.sync();
+    await cubit.sync();
     expect(repository.getAllVisits().single.isSynced, isFalse);
     await Future<void>.delayed(const Duration(milliseconds: 2400));
     expect(repository.getAllVisits().single.isSynced, isTrue);

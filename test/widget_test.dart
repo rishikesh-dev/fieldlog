@@ -24,7 +24,10 @@ void main() {
     expect(find.text('Enter a shop name'), findsOneWidget);
     expect(find.text('Select an outcome'), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, 3000));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 3000),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('shopName')),
